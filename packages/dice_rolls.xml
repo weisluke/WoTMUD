@@ -4,8 +4,8 @@
 	<TriggerPackage>
 		<Trigger isActive="yes" isFolder="no" isTempTrigger="no" isMultiline="no" isPerlSlashGOption="no" isColorizerTrigger="no" isFilterTrigger="no" isSoundTrigger="no" isColorTrigger="no" isColorTriggerFg="no" isColorTriggerBg="no">
 			<name>One die</name>
-			<script>local name = matches[2]
-local d1 = tonumber(matches[3])
+			<script>local d1 = tonumber(matches[2])
+local name = matches[3]
 
 dice_rolls:add(name, d1)</script>
 			<triggerType>0</triggerType>
@@ -19,31 +19,7 @@ dice_rolls:add(name, d1)</script>
 			<colorTriggerFgColor>#000000</colorTriggerFgColor>
 			<colorTriggerBgColor>#000000</colorTriggerBgColor>
 			<regexCodeList>
-				<string>(.+) rolls a (\d+)!$</string>
-			</regexCodeList>
-			<regexCodePropertyList>
-				<integer>1</integer>
-			</regexCodePropertyList>
-		</Trigger>
-		<Trigger isActive="yes" isFolder="no" isTempTrigger="no" isMultiline="no" isPerlSlashGOption="no" isColorizerTrigger="no" isFilterTrigger="no" isSoundTrigger="no" isColorTrigger="no" isColorTriggerFg="no" isColorTriggerBg="no">
-			<name>Two dice</name>
-			<script>local d1 = tonumber(matches[2])
-local d2 = tonumber(matches[3])
-local name = matches[4]
-
-dice_rolls:add(name, d1 + d2)</script>
-			<triggerType>0</triggerType>
-			<conditonLineDelta>0</conditonLineDelta>
-			<mStayOpen>0</mStayOpen>
-			<mCommand />
-			<packageName />
-			<mFgColor>#ff0000</mFgColor>
-			<mBgColor>#ffff00</mBgColor>
-			<mSoundFile />
-			<colorTriggerFgColor>#000000</colorTriggerFgColor>
-			<colorTriggerBgColor>#000000</colorTriggerBgColor>
-			<regexCodeList>
-				<string>A bartender rolls a (\d+) and a (\d+) for (.+)!$</string>
+				<string>^A bartender rolls a (\d+) for (.+)!$</string>
 			</regexCodeList>
 			<regexCodePropertyList>
 				<integer>1</integer>
@@ -119,14 +95,6 @@ dice_rolls:pop(name)</script>
 			<packageName />
 			<regex>^dice say winners$</regex>
 		</Alias>
-		<Alias isActive="yes" isFolder="no">
-			<name>Dice snakeeyes</name>
-			<script>dice_rolls.snakeeyes = not dice_rolls.snakeeyes
-dice_rolls:echo("snakeeyes is: " .. (dice_rolls.snakeeyes and "&lt;green&gt;high&lt;reset&gt;.\n" or "&lt;red&gt;low&lt;reset&gt;.\n"))</script>
-			<command />
-			<packageName />
-			<regex>^dice snakeeyes$</regex>
-		</Alias>
 	</AliasPackage>
 	<ActionPackage />
 	<ScriptPackage>
@@ -135,7 +103,7 @@ dice_rolls:echo("snakeeyes is: " .. (dice_rolls.snakeeyes and "&lt;green&gt;high
 			<packageName />
 			<script>dice_rolls = dice_rolls or {data={}}
 dice_rolls.snakeeyes = dice_rolls.snakeeyes or true
-dice_rolls.version = "1.1"
+dice_rolls.version = "1.2"
 
 dice_rolls.help = 
   [[Dice roll tracker
@@ -143,7 +111,6 @@ dice_rolls.help =
     dice help -- display this help message    
     dice version -- display version number
     dice clear -- clear out ALL dice rolls
-    dice snakeeyes -- toggle snakeeyes high or low
     dice show -- display dice rolls
     dice add NAME NUMBER -- add a name and number
     dice remove xxx -- remove all rolls for a name (case sensitive)
@@ -236,17 +203,8 @@ end
     if t2[i] == nil then
       return true
     end
-    --if first player has snakeeyes and second doesn't, we beat them
-    if self.snakeeyes and (t1[i] == 2 and t2[i] ~= 2) then
-      return true
-    --if second has snakeeyes and first doesn't, they beat us
-    elseif self.snakeeyes and (t1[i] ~= 2 and t2[i] == 2) then
-      return false
-    --if they both have snakeeyes, it will continue to the next loop
-    --as the following statements won't fire
-    --if no snakeeyes toggle or other rolls however, we still need to compare
     --if second player has a worse roll, we beat them
-    elseif t1[i] &gt; t2[i] then
+    if t1[i] &gt; t2[i] then
       return true
     --otherwise they beat us
     elseif t1[i] &lt; t2[i] then
@@ -284,7 +242,6 @@ end
     return
   end
   
-  self:echo("snakeeyes is: " .. (dice_rolls.snakeeyes and "&lt;green&gt;high&lt;reset&gt;.\n" or "&lt;red&gt;low&lt;reset&gt;.\n"))
   self:echo(f'win order = {dice_rolls:winners()}\n')
   
   for name, rolls in spairs(self.data, self.sort) do
